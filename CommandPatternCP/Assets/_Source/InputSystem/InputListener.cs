@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,24 +5,28 @@ namespace _Source.InputSystem
 {
     public class InputListener : MonoBehaviour
     {
-        InputSystem_Actions inputSystem_Actions = new InputSystem_Actions();
+        private readonly InputSystem_Actions _inputSystemActions = new InputSystem_Actions();
         
-        InputAction characterMovement;
+        private InputAction _characterMovement;
         
-        InputAction prefabSpawn;
+        private InputAction _prefabSpawn;
         private void Start()
         {
             Bind();
         }
+        
+        private void OnDestroy()
+        {
+            Unbind();
+        }
 
         private void Bind()
         {
+            _prefabSpawn = _inputSystemActions.Player.SpawnPrefab;
+            _prefabSpawn.performed += SpawnPrefab;
 
-            InputAction prefabSpawn = inputSystem_Actions.Player.SpawnPrefab;
-            prefabSpawn.performed += SpawnPrefab;
-
-            InputAction characterMovement = inputSystem_Actions.Player.MoveCharacter;
-            characterMovement.performed += MoveCharacter;
+            _characterMovement = _inputSystemActions.Player.MoveCharacter;
+            _characterMovement.performed += MoveCharacter;
         }
 
         private void MoveCharacter(InputAction.CallbackContext obj)
@@ -35,15 +38,10 @@ namespace _Source.InputSystem
             
         }
 
-        private void OnDestroy()
-        {
-            Unbind();
-        }
-
         private void Unbind()
         {
-            prefabSpawn.performed -= SpawnPrefab;
-            characterMovement.performed -= MoveCharacter;
+            _prefabSpawn.performed -= SpawnPrefab;
+            _characterMovement.performed -= MoveCharacter;
         }
     }
 }
